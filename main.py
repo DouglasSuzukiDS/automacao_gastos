@@ -47,7 +47,7 @@ def format_file_data(data: list) -> list:
    
    for line in data:
       lines.append({
-         'mouth': line[0],
+         'month': line[0],
          'value': line[1]
       })
 
