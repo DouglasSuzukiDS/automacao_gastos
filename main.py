@@ -5,6 +5,54 @@ from openpyxl import load_workbook
 from openpyxl.styles import Font
 from fpdf import FPDF
 
+class ReceiptPDF(FPDF):
+   def header(self):
+      self.set_font("Helvetica", "B", 14)
+      self.set_text_color(31, 78, 120)
+      self.cell(w=0, h=8, text="ONEBITCODE ENTERPRISE", new_x="LMARGIN", new_y="NEXT")
+
+      self.set_font("Helvetica", "", 9)
+      self.set_text_color(110, 110, 110)
+      self.cell(w=0, h=4, text="Serviços de Automação e Soluções Digitais", new_x="LMARGIN", new_y="NEXT")
+
+      # Separador superior
+      self.set_draw_color(220, 225, 230)
+      self.set_line_width(0.5)
+      self.ln(3)
+      self.line(10, self.get_y(), 200, self.get_y())
+      self.ln(6)
+
+   def footer(self):
+      self.set_y(-15)
+      self.set_font("Helvetica", "I", 8)
+      self.set_text_color(150, 150, 150)
+      self.cell(w=0, h=10, text=f"Página {self.page_no()} de {{nb}}", align="C")
+
+def xlsx_file_data(file: Path) -> list[tuple]:
+   wb = load_workbook(file)
+
+   if not wb:
+      exit()
+
+   ws = wb.active
+
+   data = []
+   for line in ws.iter_rows(min_row=2, max_row=ws.max_row, values_only=True):
+      data.append(line)
+
+   return data
+
+def format_file_data(data: list) -> list:
+   lines = []
+   
+   for line in data:
+      lines.append({
+         'mouth': line[0],
+         'value': line[1]
+      })
+
+   return lines
+
 '''1. Abrir o arquivo gastos.xlsx.
       Percorrer as linhas a partir da linha 2 e somar todos os valores da coluna B.
       Escrever na linha seguinte ao último registro:
@@ -33,12 +81,33 @@ def sum_total():
 '''2. Gerar o Comprovante (fpdf2):
       Criar um arquivo PDF (comprovante.pdf).
       Adicionar:
-      Um título: "Fechamento de Despesas".
+         Um título: "Fechamento de Despesas".
       Uma frase informativa com o resultado:
-      "O total de despesas apurado foi de: R$ <valor_somado>."
+         "O total de despesas apurado foi de: R$ <valor_somado>."
       Salvar o arquivo no mesmo diretório.'''
+
 def generate_receipt():
-   pass
+   data = xlsx_file_data('gastos.xlsx')
+   total = data[-1][1]
+   formated_lines = format_file_data(data)
+   print(formated_lines)
+
+   # receipt = ReceiptPDF(orientation="portrait", unit="mm", format="A4")
+   # receipt.set_auto_page_break(auto=True, margin=20)
+   # receipt.add_page()
+
+   # # --- 1. Identificação do Recibo e Metadados ---
+   # receipt.set_font("Helvetica", "B", 16)
+   # receipt.set_text_color(40, 40, 40)
+   # receipt.cell(w=0, h=10, text="RECIBO DE GATSTOS MENSAIS", align="L", new_x="LMARGIN", new_y="NEXT")
+
+   # receipt.ln(2)
+
+   # # --- 5. Exportação ---
+   # output = Path.cwd()
+   # receipt.output(output)
+   # print(f"Recibo gerado")
+
 
 if __name__ == '__main__':
    # sum_total()
