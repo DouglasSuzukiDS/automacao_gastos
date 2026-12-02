@@ -9,7 +9,7 @@ class ReceiptPDF(FPDF):
    def header(self):
       self.set_font("Helvetica", "B", 14)
       self.set_text_color(31, 78, 120)
-      self.cell(w=0, h=8, text="ONEBITCODE ENTERPRISE", new_x="LMARGIN", new_y="NEXT")
+      self.cell(w=0, h=8, text="DEV ENTERPRISE", new_x="LMARGIN", new_y="NEXT")
 
       self.set_font("Helvetica", "", 9)
       self.set_text_color(110, 110, 110)
@@ -90,7 +90,7 @@ def sum_total():
 
 def generate_receipt():
    data = xlsx_file_data('gastos.xlsx')
-   total = data[-1]['value']
+   total = float(str(data[-1]['value']).replace(',', '.'))
 
    receipt = ReceiptPDF(orientation="portrait", unit="mm", format="A4")
    receipt.set_auto_page_break(auto=True, margin=20)
@@ -99,25 +99,26 @@ def generate_receipt():
    # --- 1. Identificação do Recibo e Metadados ---
    receipt.set_font("Helvetica", "B", 16)
    receipt.set_text_color(40, 40, 40)
-   receipt.cell(w=0, h=10, text="RECIBO DE GASTOS MENSAIS", align="L", new_x="LMARGIN", new_y="NEXT")
+   receipt.cell(w=0, h=10, text="Fechamento de Despesas", align="L", new_x="LMARGIN", new_y="NEXT")
 
    # --- 2. Tabela Dinâmica com pdf.table() ---
    with receipt.table() as table:
       # Table head
       receipt.set_font("Helvetica", "B", 9)
-      th = ['mes de referencia', 'Valor gasto']
+      th = ['Mes de referencia', 'Valor gasto']
       header = table.row()
 
       for title in th:
          header.cell(title)
 
       # Table data
-      receipt.set_font("Helvetica", "B", 9)
+      receipt.set_font("Helvetica", "", 9)
 
       for index, line in enumerate(data):
          row = table.row()
          is_last = index == len(data) - 1
-         value = str(float(str(line['value']).replace(',', '.')))
+         value = float(str(line['value']).replace(',', '.'))
+         formatted_value = f"R$ {value:,.2f}"
 
          if is_last:
             receipt.set_font("Helvetica", "B", 11)
@@ -125,24 +126,23 @@ def generate_receipt():
             receipt.set_draw_color(31, 78, 120)
 
             row.cell('Valor total dos gastos:')
-            row.cell(value)
+            row.cell(formatted_value)
          else:
             row.cell(line['month'])
-            row.cell(value)
+            row.cell(formatted_value)
 
    # --- 3. Frase descritiva com o valor total gasto ---
    receipt.ln(12)
    receipt.set_font("Helvetica", "I", 9)
    receipt.set_text_color(80, 80, 80)
 
-   text = f'O total de despesas apurado foi de: R$ {total}.'
-
-   receipt.cell(text)
+   text = f'O total de despesas apurado foi de: R$ {total:,.2f}.'
+   receipt.cell(text=text)
 
    receipt.ln(2)
 
    # # --- 4. Exportação ---
-   output = Path.cwd() / 'recibo.pdf'
+   output = Path.cwd() / 'comprovante.pdf'
    receipt.output(output)
    print(f"Recibo gerado")
 
